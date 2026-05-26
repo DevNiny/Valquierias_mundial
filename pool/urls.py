@@ -16,4 +16,5 @@ urlpatterns = [
     path("partidos/", views.match_list, name="matches"),
     path("partidos/<int:match_id>/pronostico/", views.predict_match, name="predict_match"),
     path("reglas/", views.rules, name="rules"),
+    path("premios/", views.prizes, name="prizes"),
 ]

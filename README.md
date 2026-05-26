@@ -97,7 +97,7 @@ Entra a `http://127.0.0.1:8000/admin/` con el usuario admin. Desde ahi puedes:
 
 - Crear equipos.
 - Crear partidos o modificar los partidos base del Mundial 2026.
-- Revisar el comprobante de pago de `$50.000` enviado al Nequi `3228444128`.
+- Revisar el comprobante de pago de `$80.000` enviado al Nequi `3228444128`.
 - Eliminar cuentas desde perfiles si el comprobante no se valida.
 - Marcar partidos como `En juego` y actualizar el marcador parcial.
 - Marcar partidos como `Finalizado` cuando termine el partido para guardar puntos oficiales.

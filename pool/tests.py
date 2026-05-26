@@ -238,3 +238,32 @@ class ParticipantPredictionDetailTests(TestCase):
         self.assertFalse(live_rows[0]["show_points"])
         self.assertEqual(finished_rows[0]["points"], 5)
         self.assertTrue(finished_rows[0]["show_points"])
+
+
+class PrizePageTests(TestCase):
+    def test_landing_links_to_public_prizes_page(self):
+        landing_response = self.client.get(reverse("landing"))
+        prizes_response = self.client.get(reverse("prizes"))
+
+        self.assertContains(landing_response, reverse("prizes"))
+        self.assertEqual(prizes_response.status_code, 200)
+        self.assertContains(prizes_response, "$1.000.000")
+        self.assertContains(prizes_response, "4 entrenamientos gratis")
+        self.assertContains(prizes_response, "puedes transferirle este premio")
+
+    def test_authenticated_prizes_show_provisional_ranking_positions(self):
+        user = User.objects.create_user(
+            username="lider@valquiriasfc.com",
+            email="lider@valquiriasfc.com",
+            password="valquiria123",
+        )
+        user.profile.display_name = "Lina Lider"
+        user.profile.save()
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("prizes"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Posici&oacute;n actual")
+        self.assertContains(response, "Lina Lider")
+        self.assertContains(response, "Los premios se asignan con el ranking final")

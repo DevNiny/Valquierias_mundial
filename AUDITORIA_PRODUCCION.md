@@ -67,7 +67,7 @@ no sustituyen una prueba concurrente con Locust en PostgreSQL.
 
 ### Funcionales corregidos
 
-- El valor de inscripcion se unifico en `$50.000` en formulario, vista de registro y README.
+- El valor de inscripcion se unifico en `$80.000` en formulario, vista de registro y README.
 
 ## Optimizaciones recomendadas
 

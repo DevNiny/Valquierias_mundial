@@ -21,7 +21,7 @@ class ParticipantRegistrationForm(UserCreationForm):
     )
     payment_receipt = forms.FileField(
         label="Comprobante de pago",
-        help_text="Paga $50.000 por Nequi al 3228444128 y sube el comprobante en JPG, PNG o PDF.",
+        help_text="Paga $80.000 por Nequi al 3228444128 y sube el comprobante en JPG, PNG o PDF.",
     )
 
     class Meta(UserCreationForm.Meta):

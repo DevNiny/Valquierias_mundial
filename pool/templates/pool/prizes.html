@@ -1,0 +1,58 @@
+{% extends "pool/base.html" %}
+
+{% block title %}Premios | Polla Valquirias 2026{% endblock %}
+
+{% block content %}
+<section class="page-band prizes-page">
+  <div class="container py-4 py-lg-5">
+    <div class="prizes-head mb-4">
+      <div>
+        <p class="eyebrow mb-1">Polla Mundialista 2026</p>
+        <h1 class="h2 fw-bold mb-2">Premios Valquirias FC</h1>
+        <p class="prizes-lead mb-0">Los cinco mejores puntajes del ranking general reciben premio al cierre del Mundial.</p>
+      </div>
+      {% if not user.is_authenticated %}
+        <a class="btn btn-valk" href="{% url 'register' %}">Participar</a>
+      {% endif %}
+    </div>
+
+    <div class="prize-list" aria-label="Premios por puesto">
+      {% for prize in prizes %}
+        <article class="prize-item prize-item-{{ prize.position }}{% if not show_provisional_positions %} prize-item-public{% endif %}">
+          <div class="prize-place">
+            <span>{{ prize.position }}</span>
+            <strong>{{ prize.place }}</strong>
+          </div>
+          <div class="prize-award">
+            <strong>{{ prize.award }}</strong>
+            <p class="mb-0">{{ prize.description }}</p>
+            {% if prize.note %}
+              <small>{{ prize.note }}</small>
+            {% endif %}
+          </div>
+          {% if show_provisional_positions %}
+            <div class="prize-current">
+              <span>Posici&oacute;n actual</span>
+              {% if prize.leader %}
+                <a href="{% url 'participant_predictions' prize.leader.id %}">{{ prize.leader.name }}</a>
+                <strong>{{ prize.leader.total_points }} PT</strong>
+              {% else %}
+                <small>Sin participante</small>
+              {% endif %}
+            </div>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+
+    {% if show_provisional_positions %}
+      <p class="prizes-disclaimer mt-3 mb-0">Las posiciones son provisionales y pueden cambiar con cada resultado. Los premios se asignan con el ranking final.</p>
+    {% else %}
+      <div class="prizes-callout mt-4">
+        <strong>Valor de participaci&oacute;n: $80.000</strong>
+        <span>Realiza el pago por Nequi al 3228444128 y adjunta el comprobante al registrarte.</span>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

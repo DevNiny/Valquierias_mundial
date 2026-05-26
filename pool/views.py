@@ -13,6 +13,45 @@ from .forms import ParticipantRegistrationForm, PredictionForm
 from .models import Match, Prediction, ScoreRule
 
 
+PRIZES = (
+    {
+        "position": 1,
+        "place": "Primer puesto",
+        "award": "$1.000.000",
+        "description": "Premio en efectivo.",
+        "note": "",
+    },
+    {
+        "position": 2,
+        "place": "Segundo puesto",
+        "award": "$200.000",
+        "description": "Premio en efectivo.",
+        "note": "",
+    },
+    {
+        "position": 3,
+        "place": "Tercer puesto",
+        "award": "$100.000",
+        "description": "Premio en efectivo.",
+        "note": "",
+    },
+    {
+        "position": 4,
+        "place": "Cuarto puesto",
+        "award": "4 entrenamientos gratis",
+        "description": "Entrenamientos con Valquirias FC.",
+        "note": "Si eres invitada o conocida de una jugadora, puedes transferirle este premio.",
+    },
+    {
+        "position": 5,
+        "place": "Quinto puesto",
+        "award": "2 entrenamientos gratis",
+        "description": "Entrenamientos con Valquirias FC.",
+        "note": "Si eres invitada o conocida de una jugadora, puedes transferirle este premio.",
+    },
+)
+
+
 def short_player_name(user):
     full_name = user.profile.display_name or user.get_full_name() or user.email or user.username
     return full_name.split()[0] if full_name else user.username
@@ -158,6 +197,29 @@ def build_live_matches(live_matches=None):
 
 def get_ranking():
     return build_ranking_rows()
+
+
+def prizes(request):
+    leaders_by_position = {}
+    if request.user.is_authenticated:
+        leaders_by_position = {
+            row["position"]: row for row in build_ranking_rows()[: len(PRIZES)]
+        }
+
+    prize_rows = []
+    for prize in PRIZES:
+        prize_row = dict(prize)
+        prize_row["leader"] = leaders_by_position.get(prize["position"])
+        prize_rows.append(prize_row)
+
+    return render(
+        request,
+        "pool/prizes.html",
+        {
+            "prizes": prize_rows,
+            "show_provisional_positions": request.user.is_authenticated,
+        },
+    )
 
 
 @login_required

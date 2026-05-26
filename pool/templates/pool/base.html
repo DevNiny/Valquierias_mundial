@@ -24,6 +24,7 @@
             <li class="nav-item"><a class="nav-link" href="{% url 'dashboard' %}">Panel</a></li>
             <li class="nav-item"><a class="nav-link" href="{% url 'matches' %}">Partidos</a></li>
             <li class="nav-item"><a class="nav-link" href="{% url 'ranking' %}">Ranking</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'prizes' %}">Premios</a></li>
             <li class="nav-item"><a class="nav-link" href="{% url 'rules' %}">Reglas</a></li>
             {% if user.is_staff %}
               <li class="nav-item"><a class="nav-link" href="{% url 'admin:index' %}">Admin</a></li>
@@ -35,6 +36,7 @@
               </form>
             </li>
           {% else %}
+            <li class="nav-item"><a class="nav-link" href="{% url 'prizes' %}">Premios</a></li>
             <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Ingresar</a></li>
             <li class="nav-item"><a class="btn btn-sm btn-valk" href="{% url 'register' %}">Registrarme</a></li>
           {% endif %}
