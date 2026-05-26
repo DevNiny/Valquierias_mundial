@@ -10,17 +10,14 @@
       <h1 class="h2 fw-bold mb-0">Reglas de puntuacion</h1>
     </div>
     <div class="row g-3">
-      <div class="col-md-6 col-lg-3">
-        <div class="rule-card"><strong>{{ rule.exact_score_points }}</strong><span>Marcador exacto</span></div>
-      </div>
-      <div class="col-md-6 col-lg-3">
-        <div class="rule-card"><strong>{{ rule.outcome_points }}</strong><span>Ganador o empate</span></div>
-      </div>
-      <div class="col-md-6 col-lg-3">
-        <div class="rule-card"><strong>{{ rule.goal_difference_points }}</strong><span>Diferencia de goles</span></div>
-      </div>
-      <div class="col-md-6 col-lg-3">
+      <div class="col-md-4">
         <div class="rule-card"><strong>{{ rule.participation_points }}</strong><span>Participar</span></div>
+      </div>
+      <div class="col-md-4">
+        <div class="rule-card"><strong>{{ rule.outcome_points }}</strong><span>Ganador o Empate</span></div>
+      </div>
+      <div class="col-md-4">
+        <div class="rule-card"><strong>{{ rule.exact_score_points }}</strong><span>Marcador exacto</span></div>
       </div>
     </div>
     <div class="tool-card mt-4">

@@ -1024,20 +1024,29 @@ body {
   font-weight: 800;
 }
 
-.cell-success {
+.cell-exact {
   color: #11613a !important;
 }
 
-.cell-success strong {
+.cell-exact strong {
   background: rgba(23, 114, 69, 0.14);
   box-shadow: inset 0 0 0 1px rgba(23, 114, 69, 0.22);
 }
 
-.cell-danger {
+.cell-outcome {
+  color: #075f9b !important;
+}
+
+.cell-outcome strong {
+  background: rgba(11, 118, 181, 0.13);
+  box-shadow: inset 0 0 0 1px rgba(11, 118, 181, 0.2);
+}
+
+.cell-participation {
   color: #9c1c14 !important;
 }
 
-.cell-danger strong {
+.cell-participation strong {
   background: rgba(180, 35, 24, 0.12);
   box-shadow: inset 0 0 0 1px rgba(180, 35, 24, 0.2);
 }
@@ -1049,6 +1058,37 @@ body {
 .cell-muted strong {
   background: rgba(11, 11, 13, 0.05);
 }
+
+.live-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+}
+
+.live-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34rem;
+  padding: 0.28rem 0.48rem;
+  border-radius: 6px;
+  background: #fff;
+  border: 1px solid rgba(11, 11, 13, 0.09);
+  color: rgba(23, 23, 23, 0.68);
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.live-legend span::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.legend-exact::before { background: #177245; }
+.legend-outcome::before { background: #0b76b5; }
+.legend-participation::before { background: #b42318; }
+.legend-muted::before { background: rgba(23, 23, 23, 0.35); }
 
 .total-now {
   color: var(--valk-black) !important;

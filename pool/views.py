@@ -76,14 +76,14 @@ def register(request):
     return render(request, "pool/register.html", {"form": form})
 
 
-def prediction_status(prediction, points):
+def prediction_status(prediction):
     if not prediction.match.has_score:
-        return "Esperando marcador", "muted"
+        return "Participando", "participation"
     if (
         prediction.predicted_home_score == prediction.match.home_score
         and prediction.predicted_away_score == prediction.match.away_score
     ):
-        return "Exacto", "success"
+        return "Marcador exacto", "exact"
 
     predicted_diff = prediction.predicted_home_score - prediction.predicted_away_score
     real_diff = prediction.match.home_score - prediction.match.away_score
@@ -94,10 +94,8 @@ def prediction_status(prediction, points):
     )
 
     if same_outcome:
-        return "Acertando", "success"
-    if predicted_diff == real_diff:
-        return "Diferencia", "success"
-    return "No acierta por ahora", "danger"
+        return "Ganador o empate", "outcome"
+    return "Participando", "participation"
 
 
 def build_live_match_columns():
@@ -144,7 +142,7 @@ def build_ranking_rows(live_matches=None, rule=None):
             prediction = predictions_by_match.get(match.id)
             if prediction:
                 points = prediction.points_for_score(match.home_score, match.away_score, rule=rule)
-                label, tone = prediction_status(prediction, points)
+                label, tone = prediction_status(prediction)
                 predicted_score = f"{prediction.predicted_home_score} - {prediction.predicted_away_score}"
             else:
                 points = 0

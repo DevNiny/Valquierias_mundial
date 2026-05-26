@@ -109,9 +109,8 @@ class ScoreRule(models.Model):
     CACHE_KEY = "pool.active_score_rule"
     CACHE_TIMEOUT = 300
 
-    exact_score_points = models.PositiveSmallIntegerField(default=5)
-    outcome_points = models.PositiveSmallIntegerField(default=3)
-    goal_difference_points = models.PositiveSmallIntegerField(default=2)
+    exact_score_points = models.PositiveSmallIntegerField(default=4)
+    outcome_points = models.PositiveSmallIntegerField(default=2)
     participation_points = models.PositiveSmallIntegerField(default=1)
     active = models.BooleanField(default=True)
 
@@ -157,10 +156,9 @@ class Prediction(models.Model):
 
     def points_for_score(self, home_score, away_score, rule=None):
         rule = rule or ScoreRule.current()
-        if home_score is None or away_score is None:
-            return 0
-
         points = rule.participation_points
+        if home_score is None or away_score is None:
+            return points
 
         exact_score = (
             self.predicted_home_score == home_score
@@ -175,14 +173,9 @@ class Prediction(models.Model):
         )
 
         if exact_score:
-            points = rule.exact_score_points
-        elif same_outcome:
-            points = rule.outcome_points
-            if predicted_diff == real_diff:
-                points += rule.goal_difference_points
-        elif predicted_diff == real_diff:
-            points = rule.goal_difference_points
-
+            return rule.exact_score_points
+        if same_outcome:
+            return rule.outcome_points
         return points
 
     def calculate_points(self, save=True, rule=None):
@@ -208,3 +201,10 @@ def create_profile(sender, instance, created, **kwargs):
 @receiver([post_save, post_delete], sender=ScoreRule)
 def clear_score_rule_cache(sender, **kwargs):
     cache.delete(ScoreRule.CACHE_KEY)
+    cache.delete(settings.LIVE_RANKING_CACHE_KEY)
+
+
+@receiver([post_save, post_delete], sender=Match)
+@receiver([post_save, post_delete], sender=Prediction)
+def clear_live_ranking_cache(sender, **kwargs):
+    cache.delete(settings.LIVE_RANKING_CACHE_KEY)

@@ -33,7 +33,11 @@ class Command(BaseCommand):
     help = "Carga datos de prueba para Polla Valquirias 2026."
 
     def handle(self, *args, **options):
-        ScoreRule.objects.get_or_create(active=True)
+        rule, _ = ScoreRule.objects.get_or_create(active=True)
+        rule.participation_points = 1
+        rule.outcome_points = 2
+        rule.exact_score_points = 4
+        rule.save(update_fields=["participation_points", "outcome_points", "exact_score_points"])
 
         schedule = load_world_cup_schedule(Team, Match)
         matches = schedule["matches"]

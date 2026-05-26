@@ -12,6 +12,7 @@ Aplicacion web Django para una polla mundialista del equipo femenino Valquirias 
 - Bloqueo automatico de pronosticos cuando el partido ya inicio.
 - Registro de resultados reales desde Django Admin.
 - Calculo automatico de puntos y ranking general.
+- Reglas de puntaje: 1 punto por participar, 2 por acertar ganador o empate y 4 por marcador exacto.
 - Ranking profesional con columnas dinamicas para cada partido `En juego`.
 - Seccion de reglas.
 - Diseno responsive con Bootstrap y estilo visual Valquirias FC.
@@ -102,7 +103,7 @@ Entra a `http://127.0.0.1:8000/admin/` con el usuario admin. Desde ahi puedes:
 - Marcar partidos como `En juego` y actualizar el marcador parcial.
 - Marcar partidos como `Finalizado` cuando termine el partido para guardar puntos oficiales.
 - Cargar o editar resultados reales.
-- Ajustar reglas de puntaje.
+- Consultar las reglas fijas de puntaje: 1, 2 y 4 puntos.
 - Revisar pronosticos.
 
 Mientras un partido esta `En juego`, el ranking calcula puntos provisionales sin guardarlos como definitivos. Al guardar un partido como `Finalizado` con marcador, las predicciones asociadas recalculan sus puntos oficiales automaticamente.

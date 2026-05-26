@@ -1,11 +1,16 @@
 from datetime import timedelta
+import shutil
+import tempfile
 
+from django.contrib import admin
 from django.contrib.auth.models import User
 from django.core.cache import cache
-from django.test import TestCase
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
+from .admin import MatchAdmin
 from .models import Match, Prediction, ScoreRule, Team
 
 
@@ -38,7 +43,7 @@ class LiveRankingTests(TestCase):
             predicted_away_score=0,
         )
 
-        self.assertEqual(prediction.points_for_score(self.match.home_score, self.match.away_score), 5)
+        self.assertEqual(prediction.points_for_score(self.match.home_score, self.match.away_score), 4)
 
     def test_live_ranking_json_includes_live_match(self):
         Prediction.objects.create(
@@ -52,10 +57,10 @@ class LiveRankingTests(TestCase):
         response = self.client.get(reverse("ranking_live_data"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["ranking"][0]["live_points"], 5)
+        self.assertEqual(response.json()["ranking"][0]["live_points"], 4)
         self.assertEqual(len(response.json()["live_matches"]), 1)
 
-    def test_live_ranking_payload_is_cached_briefly(self):
+    def test_admin_score_change_invalidates_live_payload_and_updates_points_and_tone(self):
         Prediction.objects.create(
             participant=self.user,
             match=self.match,
@@ -64,22 +69,102 @@ class LiveRankingTests(TestCase):
         )
         self.client.force_login(self.user)
         first_response = self.client.get(reverse("ranking_live_data"))
+        first_cell = first_response.json()["ranking"][0]["live_cells"][0]
+
+        self.match.home_score = 1
+        self.match.away_score = 1
+        self.match.save(update_fields=["home_score", "away_score"])
+        refreshed_response = self.client.get(reverse("ranking_live_data"))
+        refreshed_row = refreshed_response.json()["ranking"][0]
+        refreshed_cell = refreshed_row["live_cells"][0]
+
+        self.assertEqual(first_cell["tone"], "exact")
+        self.assertEqual(first_response.json()["ranking"][0]["live_points"], 4)
+        self.assertEqual(refreshed_response.json()["live_matches"][0]["score"], "1 - 1")
+        self.assertEqual(refreshed_cell["tone"], "participation")
+        self.assertEqual(refreshed_row["live_points"], 1)
+
+    def test_live_ranking_assigns_color_tone_for_each_scoring_rule(self):
         self.match.home_score = 2
-        self.match.save(update_fields=["home_score"])
+        self.match.away_score = 1
+        self.match.save(update_fields=["home_score", "away_score"])
+        participants = [self.user]
+        for index in range(1, 5):
+            participants.append(
+                User.objects.create_user(
+                    username=f"tono{index}@valquiriasfc.com",
+                    email=f"tono{index}@valquiriasfc.com",
+                    password="valquiria123",
+                )
+            )
+        predictions = [(2, 1), (3, 2), (4, 1), (0, 2)]
+        for participant, score in zip(participants, predictions):
+            Prediction.objects.create(
+                participant=participant,
+                match=self.match,
+                predicted_home_score=score[0],
+                predicted_away_score=score[1],
+            )
+        self.client.force_login(self.user)
 
-        cached_response = self.client.get(reverse("ranking_live_data"))
+        response = self.client.get(reverse("ranking_live_data"))
+        rows = {row["id"]: row for row in response.json()["ranking"]}
+        cells = {
+            participant.id: rows[participant.id]["live_cells"][0]
+            for participant in participants
+        }
 
-        self.assertEqual(first_response.json()["live_matches"][0]["score"], "1 - 0")
-        self.assertEqual(cached_response.json()["live_matches"][0]["score"], "1 - 0")
+        self.assertEqual((cells[participants[0].id]["tone"], cells[participants[0].id]["points"]), ("exact", 4))
+        self.assertEqual((cells[participants[1].id]["tone"], cells[participants[1].id]["points"]), ("outcome", 2))
+        self.assertEqual((cells[participants[2].id]["tone"], cells[participants[2].id]["points"]), ("outcome", 2))
+        self.assertEqual((cells[participants[3].id]["tone"], cells[participants[3].id]["points"]), ("participation", 1))
+        self.assertEqual((cells[participants[4].id]["tone"], cells[participants[4].id]["points"]), ("muted", 0))
+
+        html_response = self.client.get(reverse("ranking"))
+        self.assertContains(html_response, "legend-exact")
+        self.assertContains(html_response, "legend-outcome")
+        self.assertNotContains(html_response, "legend-difference")
+
+    def test_live_prediction_without_score_receives_participation_point(self):
+        prediction = Prediction.objects.create(
+            participant=self.user,
+            match=self.match,
+            predicted_home_score=2,
+            predicted_away_score=0,
+        )
+        self.match.home_score = None
+        self.match.away_score = None
+        self.match.save(update_fields=["home_score", "away_score"])
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse("ranking_live_data"))
+        cell = response.json()["ranking"][0]["live_cells"][0]
+
+        self.assertEqual(prediction.points_for_score(None, None), 1)
+        self.assertEqual((cell["tone"], cell["points"]), ("participation", 1))
+
+    def test_rules_page_exposes_only_three_fixed_rules(self):
+        response = self.client.get(reverse("rules"))
+
+        self.assertContains(response, "Participar con un pronostico")
+        self.assertContains(response, "Acertar ganador o empate")
+        self.assertContains(response, "Acertar el marcador exacto")
+        self.assertNotContains(response, "Diferencia de goles")
 
     def test_active_score_rule_is_loaded_once_from_database(self):
-        ScoreRule.objects.create(active=True)
+        rule = ScoreRule.objects.create(active=True)
         cache.clear()
 
         with self.assertNumQueries(1):
-            ScoreRule.current()
+            current_rule = ScoreRule.current()
         with self.assertNumQueries(0):
             ScoreRule.current()
+
+        self.assertEqual(
+            (current_rule.participation_points, current_rule.outcome_points, current_rule.exact_score_points),
+            (1, 2, 4),
+        )
+        self.assertEqual(rule.pk, current_rule.pk)
 
 
 class MatchListTests(TestCase):
@@ -236,7 +321,7 @@ class ParticipantPredictionDetailTests(TestCase):
         self.assertIsNone(upcoming_by_id[self.upcoming_without_prediction.id]["prediction"])
         self.assertEqual(live_rows[0]["match"], self.live_match)
         self.assertFalse(live_rows[0]["show_points"])
-        self.assertEqual(finished_rows[0]["points"], 5)
+        self.assertEqual(finished_rows[0]["points"], 4)
         self.assertTrue(finished_rows[0]["show_points"])
 
 
@@ -267,3 +352,104 @@ class PrizePageTests(TestCase):
         self.assertContains(response, "Posici&oacute;n actual")
         self.assertContains(response, "Lina Lider")
         self.assertContains(response, "Los premios se asignan con el ranking final")
+
+
+class AccountFlowTests(TestCase):
+    def setUp(self):
+        self.media_root = tempfile.mkdtemp()
+        self.media_override = override_settings(MEDIA_ROOT=self.media_root)
+        self.media_override.enable()
+
+    def tearDown(self):
+        self.media_override.disable()
+        shutil.rmtree(self.media_root, ignore_errors=True)
+
+    def test_registration_collects_payment_and_authenticates_participant(self):
+        response = self.client.post(
+            reverse("register"),
+            {
+                "first_name": "Laura",
+                "last_name": "Valquiria",
+                "email": "laura@valquiriasfc.com",
+                "phone_number": "+57 300 123 4567",
+                "participant_type": "player",
+                "password1": "RegistroSeguro2026!",
+                "password2": "RegistroSeguro2026!",
+                "payment_receipt": SimpleUploadedFile(
+                    "comprobante.png", b"pago", content_type="image/png"
+                ),
+            },
+        )
+
+        user = User.objects.get(email="laura@valquiriasfc.com")
+        self.assertRedirects(response, reverse("dashboard"))
+        self.assertEqual(user.profile.display_name, "Laura Valquiria")
+        self.assertEqual(user.profile.phone_number, "+573001234567")
+        self.assertTrue(user.profile.payment_receipt.name.startswith("payment_receipts/"))
+        self.assertEqual(self.client.get(reverse("dashboard")).status_code, 200)
+
+    def test_login_uses_email_and_password(self):
+        User.objects.create_user(
+            username="login@valquiriasfc.com",
+            email="login@valquiriasfc.com",
+            password="IngresoSeguro2026!",
+        )
+
+        response = self.client.post(
+            reverse("login"),
+            {"username": "login@valquiriasfc.com", "password": "IngresoSeguro2026!"},
+        )
+
+        self.assertRedirects(response, reverse("dashboard"))
+
+
+class PredictionAndAdminFlowTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="pronostico@valquiriasfc.com",
+            email="pronostico@valquiriasfc.com",
+            password="Pronostico2026!",
+        )
+        self.home = Team.objects.create(name="Local Flujo")
+        self.away = Team.objects.create(name="Visitante Flujo")
+        self.match = Match.objects.create(
+            home_team=self.home,
+            away_team=self.away,
+            starts_at=timezone.now() + timedelta(hours=1),
+            status=Match.STATUS_SCHEDULED,
+        )
+        self.client.force_login(self.user)
+
+    def test_prediction_is_created_then_blocked_once_match_is_live(self):
+        self.client.post(
+            reverse("predict_match", args=[self.match.id]),
+            {"predicted_home_score": 2, "predicted_away_score": 1},
+        )
+        prediction = Prediction.objects.get(participant=self.user, match=self.match)
+        self.assertEqual((prediction.predicted_home_score, prediction.predicted_away_score), (2, 1))
+
+        self.match.status = Match.STATUS_LIVE
+        self.match.save(update_fields=["status"])
+        self.client.post(
+            reverse("predict_match", args=[self.match.id]),
+            {"predicted_home_score": 0, "predicted_away_score": 0},
+        )
+        prediction.refresh_from_db()
+        self.assertEqual((prediction.predicted_home_score, prediction.predicted_away_score), (2, 1))
+
+    def test_admin_final_result_saves_official_points_with_new_rules(self):
+        prediction = Prediction.objects.create(
+            participant=self.user,
+            match=self.match,
+            predicted_home_score=3,
+            predicted_away_score=1,
+        )
+        self.match.status = Match.STATUS_FINISHED
+        self.match.home_score = 2
+        self.match.away_score = 1
+
+        MatchAdmin(Match, admin.site).save_model(None, self.match, None, True)
+        prediction.refresh_from_db()
+
+        self.assertEqual(prediction.points, 2)
+        self.assertIsNotNone(prediction.calculated_at)

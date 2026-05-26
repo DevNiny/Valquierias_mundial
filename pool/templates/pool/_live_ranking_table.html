@@ -4,9 +4,9 @@
   data-participant-url="{% url 'participant_predictions' 0 %}"
 >
   {% if show_live_header %}
-    <div class="ranking-topbar d-flex flex-column flex-lg-row justify-content-between gap-3 mb-4">
+    <div class="ranking-topbar d-flex flex-column flex-lg-row justify-content-between gap-3 mb-3">
       <div class="section-heading">
-        <p class="eyebrow mb-1">Tabla profesional</p>
+        <p class="eyebrow mb-1">Tabla</p>
         <h1 class="h2 fw-bold mb-0">Ranking general</h1>
       </div>
       <div class="live-refresh">
@@ -14,6 +14,11 @@
         <span>Ranking en vivo</span>
         <small class="last-updated">Ahora</small>
       </div>
+    </div>
+    <div class="live-legend mb-4" aria-label="Colores de puntuacion en vivo">
+      <span class="legend-exact">Exacto 4 PT</span>
+      <span class="legend-outcome">Ganador / empate 2 PT</span>
+      <span class="legend-participation">Participa 1 PT</span>
     </div>
   {% endif %}
 
@@ -29,7 +34,7 @@
           <small class="last-updated">Ahora</small>
         </div>
       {% else %}
-        <span class="stage-pill align-self-md-start">Cada 7s</span>
+        {% comment %} <span class="stage-pill align-self-md-start">Cada 7s</span> {% endcomment %}
       {% endif %}
     </div>
 
@@ -58,7 +63,7 @@
                 </a>
               </td>
               {% for cell in row.live_cells %}
-                <td class="live-cell cell-{{ cell.tone }}">
+                <td class="live-cell cell-{{ cell.tone }}" title="{{ cell.status }} - {{ cell.points }} PT">
                   <strong>{{ cell.predicted_score }}</strong>
                 </td>
               {% endfor %}
@@ -118,7 +123,7 @@
       rankingBody.innerHTML = rows.map((row) => {
         const participantUrl = liveRoot.dataset.participantUrl.replace("/0/", `/${row.id}/`);
         const liveCells = row.live_cells.map((cell) => `
-          <td class="live-cell cell-${escapeHtml(cell.tone)}">
+          <td class="live-cell cell-${escapeHtml(cell.tone)}" title="${escapeHtml(cell.status)} - ${escapeHtml(cell.points)} PT">
             <strong>${escapeHtml(cell.predicted_score)}</strong>
           </td>
         `).join("");

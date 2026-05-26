@@ -104,7 +104,18 @@ class ScoreRuleAdmin(admin.ModelAdmin):
     list_display = (
         "active",
         "participation_points",
-        "exact_score_points",
         "outcome_points",
-        "goal_difference_points",
+        "exact_score_points",
     )
+    readonly_fields = (
+        "active",
+        "participation_points",
+        "outcome_points",
+        "exact_score_points",
+    )
+
+    def has_add_permission(self, request):
+        return not ScoreRule.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False
