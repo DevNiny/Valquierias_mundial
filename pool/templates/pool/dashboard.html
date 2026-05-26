@@ -1,0 +1,57 @@
+{% extends "pool/base.html" %}
+
+{% block title %}Panel | Polla Valquirias 2026{% endblock %}
+
+{% block content %}
+<section class="page-band">
+  <div class="container py-4 py-lg-5">
+    <div class="row g-4 align-items-start">
+      <div class="col-lg-5">
+        <div class="panel-intro">
+          <p class="eyebrow mb-2">Panel Valquiria</p>
+          <h1 class="h2 fw-bold mb-2">Hola, {{ user.profile.display_name }}</h1>
+          <p class="mb-0 text-secondary">Revisa los proximos partidos, carga tus marcadores y mira como se mueve la tabla.</p>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        {% if has_live_matches %}
+          {% include "pool/_live_ranking_table.html" with live_ranking_title="Ranking general en vivo" live_ranking_variant="dashboard-live-ranking" %}
+        {% else %}
+          {% include "pool/_plain_ranking_table.html" with plain_ranking_title="Ranking general" plain_ranking_limit=10 plain_ranking_link=True %}
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="row g-4 mt-1">
+      <div class="col-lg-6">
+        <div class="tool-card h-100">
+          <h2 class="h5 fw-bold mb-3">Proximos partidos</h2>
+          {% for match in upcoming_matches %}
+            <div class="match-row">
+              <span>{{ match.home_team }} vs {{ match.away_team }}</span>
+              <small>{{ match.starts_at|date:"d M, H:i" }}</small>
+            </div>
+          {% empty %}
+            <p class="text-secondary mb-0">No hay partidos proximos cargados.</p>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="tool-card h-100">
+          <h2 class="h5 fw-bold mb-3">Ultimos resultados</h2>
+          {% for match in recent_matches %}
+            <div class="match-row">
+              <span>{{ match.home_team }} vs {{ match.away_team }}</span>
+              <small>
+                {% if match.has_result %}{{ match.home_score }} - {{ match.away_score }}{% else %}Pendiente{% endif %}
+              </small>
+            </div>
+          {% empty %}
+            <p class="text-secondary mb-0">Aun no hay partidos jugados.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

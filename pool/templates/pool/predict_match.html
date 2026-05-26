@@ -1,0 +1,31 @@
+{% extends "pool/base.html" %}
+
+{% block title %}Pronostico | Polla Valquirias 2026{% endblock %}
+
+{% block content %}
+<section class="page-band">
+  <div class="container py-4 py-lg-5">
+    <div class="auth-card mx-auto">
+      <p class="eyebrow mb-1">{{ match.get_stage_display }}</p>
+      <h1 class="h3 fw-bold mb-1">{{ match.home_team }} vs {{ match.away_team }}</h1>
+      <p class="text-secondary mb-4">{{ match.starts_at|date:"d M Y, H:i" }}</p>
+      <form method="post" class="vstack gap-3">
+        {% csrf_token %}
+        <div class="row g-3 align-items-end">
+          <div class="col-6">
+            <label class="form-label">{{ match.home_team.name }}</label>
+            {{ form.predicted_home_score }}
+          </div>
+          <div class="col-6">
+            <label class="form-label">{{ match.away_team.name }}</label>
+            {{ form.predicted_away_score }}
+          </div>
+        </div>
+        {{ form.non_field_errors }}
+        <button class="btn btn-valk w-100" type="submit">Guardar pronostico</button>
+        <a class="btn btn-link" href="{% url 'matches' %}">Volver a partidos</a>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

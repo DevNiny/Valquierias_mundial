@@ -1,0 +1,96 @@
+{% extends "pool/base.html" %}
+{% load pool_extras %}
+
+{% block title %}Partidos | Polla Valquirias 2026{% endblock %}
+
+{% block content %}
+<section class="page-band">
+  <div class="container py-4 py-lg-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between gap-3 mb-4">
+      <div>
+        <p class="eyebrow mb-1">Fixture</p>
+        <h1 class="h2 fw-bold mb-0">Partidos Mundial 2026</h1>
+      </div>
+      <a class="btn btn-outline-dark align-self-md-end" href="{% url 'rules' %}">Ver reglas</a>
+    </div>
+
+    <nav class="match-filters mb-4" aria-label="Filtrar partidos por pronostico">
+      <a class="match-filter{% if prediction_filter == 'all' %} active{% endif %}" href="{% url 'matches' %}"{% if prediction_filter == 'all' %} aria-current="page"{% endif %}>
+        <span>Todos</span>
+        <strong>{{ prediction_counts.all }}</strong>
+      </a>
+      <a class="match-filter{% if prediction_filter == 'pending' %} active{% endif %}" href="{% url 'matches' %}?pronostico=pending"{% if prediction_filter == 'pending' %} aria-current="page"{% endif %}>
+        <span>Sin pronostico</span>
+        <strong>{{ prediction_counts.pending }}</strong>
+      </a>
+      <a class="match-filter{% if prediction_filter == 'predicted' %} active{% endif %}" href="{% url 'matches' %}?pronostico=predicted"{% if prediction_filter == 'predicted' %} aria-current="page"{% endif %}>
+        <span>Pronosticados</span>
+        <strong>{{ prediction_counts.predicted }}</strong>
+      </a>
+    </nav>
+
+    {% for section in match_sections %}
+      {% if section.matches %}
+        <section class="match-section match-section-{{ section.tone }} mb-4">
+          {% comment %} <header class="match-section-head">
+            <h2 class="h6 fw-black mb-0">{{ section.title }}</h2>
+            <span>{{ section.matches|length }}</span>
+          </header> {% endcomment %}
+          <div class="row g-3">
+            {% for match in section.matches %}
+              {% with prediction=user_predictions|dict_get:match.id %}
+                <div class="col-md-6 col-xl-4">
+                  <article class="match-card match-card-fixture h-100">
+                    <header class="match-card-head mb-3">
+                      <div class="match-card-tags">
+                        <span class="stage-pill">{{ match.get_stage_display }}</span>
+                        <span class="status-pill status-pill-{{ section.tone }}">{{ match.get_status_display }}</span>
+                      </div>
+                      <time class="match-kickoff" datetime="{{ match.starts_at|date:'c' }}">
+                        <span>{{ match.starts_at|date:"d M Y" }}</span>
+                        <strong>{{ match.starts_at|date:"H:i" }}</strong>
+                      </time>
+                    </header>
+                    <div class="teams">
+                      <strong>{{ match.home_team.flag_emoji }} {{ match.home_team.name }}</strong>
+                      <span>vs</span>
+                      <strong>{{ match.away_team.flag_emoji }} {{ match.away_team.name }}</strong>
+                    </div>
+                    {% if match.venue %}
+                      <p class="text-secondary small mb-3">{{ match.venue }}</p>
+                    {% endif %}
+                    {% if match.has_score %}
+                      <p class="scoreline mb-3">{{ match.home_score }} - {{ match.away_score }}</p>
+                    {% endif %}
+                    {% if prediction %}
+                      <p class="prediction-chip mb-3">
+                        Tu pronostico <strong>{{ prediction.predicted_home_score }} - {{ prediction.predicted_away_score }}</strong>
+                        {% if match.is_finished %}<small>{{ prediction.points }} pts</small>{% endif %}
+                      </p>
+                    {% else %}
+                      <p class="prediction-chip prediction-chip-empty mb-3">Sin pronostico</p>
+                    {% endif %}
+                    {% if match.has_started %}
+                      <button class="btn btn-secondary w-100" disabled>Bloqueado</button>
+                    {% else %}
+                      <a class="btn btn-valk w-100" href="{% url 'predict_match' match.id %}">
+                        {% if prediction %}Editar pronostico{% else %}Pronosticar{% endif %}
+                      </a>
+                    {% endif %}
+                  </article>
+                </div>
+              {% endwith %}
+            {% endfor %}
+          </div>
+        </section>
+      {% endif %}
+    {% endfor %}
+
+    {% if not filtered_match_count %}
+      <div class="tool-card match-empty-state">
+        No hay partidos para este filtro.
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

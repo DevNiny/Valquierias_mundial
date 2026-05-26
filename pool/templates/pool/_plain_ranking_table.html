@@ -1,0 +1,36 @@
+<div class="tool-card ranking-board plain-ranking-board">
+  <div class="ranking-board-head d-flex justify-content-between align-items-center gap-2">
+    <h2 class="h5 fw-bold mb-0">{{ plain_ranking_title|default:"Ranking general" }}</h2>
+    {% if plain_ranking_link %}
+      <a href="{% url 'ranking' %}" class="btn btn-sm btn-outline-dark">Ver todo</a>
+    {% endif %}
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0 ranking-table plain-ranking-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Participante</th>
+          <th class="text-end">PT</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for player in ranking %}
+          {% if not plain_ranking_limit or forloop.counter <= plain_ranking_limit %}
+            <tr>
+              <td class="rank-number">{{ player.position }}</td>
+              <td>
+                <a class="ranking-player-link" href="{% url 'participant_predictions' player.id %}">
+                  {{ player.name }}
+                </a>
+              </td>
+              <td class="text-end fw-bold total-now">{{ player.total_points|default:0 }}</td>
+            </tr>
+          {% endif %}
+        {% empty %}
+          <tr><td colspan="3">No hay participantes todavia.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>

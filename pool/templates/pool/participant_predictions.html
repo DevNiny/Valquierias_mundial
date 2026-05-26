@@ -1,0 +1,71 @@
+{% extends "pool/base.html" %}
+
+{% block title %}Pronosticos de {{ participant.profile.display_name }} | Polla Valquirias 2026{% endblock %}
+
+{% block content %}
+<section class="page-band">
+  <div class="container py-4 py-lg-5 participant-page">
+    <div class="participant-detail-head mb-4">
+      <div>
+        <p class="eyebrow mb-1">Detalle del ranking</p>
+        <h1 class="h2 fw-bold mb-1">{{ participant.profile.display_name }}</h1>
+        {% comment %} <p class="text-secondary mb-0">Pronosticos  de los partido.</p> {% endcomment %}
+      </div>
+      {% comment %} <a class="btn btn-outline-dark" href="{% url 'ranking' %}">Volver al ranking</a> {% endcomment %}
+    </div>
+
+    {% for section in participant_sections %}
+      <section class="participant-section participant-section-{{ section.tone }} mb-2">
+        {% comment %} <header class="participant-section-head">
+          <h2 class="h5 fw-black mb-0">{{ section.title }}</h2>
+          <span>{{ section.rows|length }}</span>
+        </header> {% endcomment %}
+
+        <div class="participant-match-list">
+          {% for row in section.rows %}
+            <article class="participant-match">
+              <div class="participant-match-main">
+                <div class="participant-match-meta">
+                  <span class="stage-pill">{{ row.match.get_stage_display }}</span>
+                  <time datetime="{{ row.match.starts_at|date:'c' }}">
+                    {{ row.match.starts_at|date:"d M Y, H:i" }}
+                  </time>
+                </div>
+                <h3 class="h6 fw-black mb-1">{{ row.match.home_team.name }} vs {{ row.match.away_team.name }}</h3>
+                {% if row.match.venue %}
+                  <p class="small text-secondary mb-0">{{ row.match.venue }}</p>
+                {% endif %}
+              </div>
+
+              <div class="participant-match-summary">
+                {% if row.match.has_score %}
+                  <div class="participant-result">
+                    <span>Marcador</span>
+                    <strong>{{ row.match.home_score }} - {{ row.match.away_score }}</strong>
+                  </div>
+                {% endif %}
+                <div class="participant-prediction{% if not row.prediction %} participant-prediction-empty{% endif %}">
+                  <span>Pronostico</span>
+                  {% if row.prediction %}
+                    <strong>{{ row.prediction.predicted_home_score }} - {{ row.prediction.predicted_away_score }}</strong>
+                  {% else %}
+                    <strong>Sin pronostico</strong>
+                  {% endif %}
+                </div>
+                {% if row.show_points %}
+                  <div class="participant-points">
+                    <span>Puntos</span>
+                    <strong>{% if row.points_available %}{{ row.points }}{% else %}-{% endif %}</strong>
+                  </div>
+                {% endif %}
+              </div>
+            </article>
+          {% empty %}
+            {% comment %} <div class="participant-empty">{{ section.empty_message }}</div> {% endcomment %}
+          {% endfor %}
+        </div>
+      </section>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

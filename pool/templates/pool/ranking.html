@@ -1,0 +1,15 @@
+{% extends "pool/base.html" %}
+
+{% block title %}Ranking | Polla Valquirias 2026{% endblock %}
+
+{% block content %}
+<section class="page-band">
+  <div class="container py-4 py-lg-5 ranking-page">
+    {% if has_live_matches %}
+      {% include "pool/_live_ranking_table.html" with show_live_header=True live_ranking_title="Tabla de posiciones" %}
+    {% else %}
+      {% include "pool/_plain_ranking_table.html" with plain_ranking_title="Ranking general" %}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

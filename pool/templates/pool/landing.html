@@ -1,0 +1,34 @@
+{% extends "pool/base.html" %}
+{% load static %}
+
+{% block content %}
+<section class="hero">
+  <div class="container py-5">
+    <div class="row align-items-center justify-content-between g-5 min-vh-75">
+      <div class="col-lg-6 order-2 order-lg-1">
+        <div class="hero-copy">
+          <p class="eyebrow mb-2">Polla Mundialista 2026</p>
+          <h1 class="hero-title fw-black mb-3">Valquirias FC</h1>
+          <p class="hero-subtitle mb-4">
+            Pronostica marcadores, suma puntos y compite por el ranking del equipo durante el Mundial 2026.
+          </p>
+          <div class="hero-actions d-flex flex-wrap gap-2">
+            <a class="btn btn-valk btn-lg" href="{% url 'register' %}">Unirme a la polla</a>
+            <a class="btn btn-outline-light btn-lg" href="{% url 'login' %}">Ingresar</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5 order-1 order-lg-2">
+        <div class="hero-logo-frame">
+          <img src="{% static 'pool/img/valquirias-logo.png' %}" alt="Valquirias FC" class="hero-logo">
+        </div>
+      </div>
+    </div>
+    <div class="hero-strip">
+      <span>Marcador exacto: 5 pts</span>
+      <span>Ganador o empate: 3 pts</span>
+      <span>Pronosticos bloqueados al iniciar cada partido</span>
+    </div>
+  </div>
+</section>
+{% endblock %}

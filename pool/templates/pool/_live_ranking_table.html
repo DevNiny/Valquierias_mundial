@@ -1,0 +1,152 @@
+<div
+  class="ranking-live live-ranking-block {{ live_ranking_variant|default:'' }}"
+  data-live-url="{% url 'ranking_live_data' %}"
+  data-participant-url="{% url 'participant_predictions' 0 %}"
+>
+  {% if show_live_header %}
+    <div class="ranking-topbar d-flex flex-column flex-lg-row justify-content-between gap-3 mb-4">
+      <div class="section-heading">
+        <p class="eyebrow mb-1">Tabla profesional</p>
+        <h1 class="h2 fw-bold mb-0">Ranking general</h1>
+      </div>
+      <div class="live-refresh">
+        <span class="live-dot"></span>
+        <span>Ranking en vivo</span>
+        <small class="last-updated">Ahora</small>
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="tool-card ranking-board">
+    <div class="ranking-board-head d-flex flex-column flex-md-row justify-content-between gap-2">
+      <div>
+        <h2 class="h5 fw-bold mb-0">{{ live_ranking_title|default:"Tabla de posiciones" }}</h2>
+      </div>
+      {% if not show_live_header %}
+        <div class="live-refresh compact-live-refresh">
+          <span class="live-dot"></span>
+          <span>En vivo</span>
+          <small class="last-updated">Ahora</small>
+        </div>
+      {% else %}
+        <span class="stage-pill align-self-md-start">Cada 7s</span>
+      {% endif %}
+    </div>
+
+    <div class="ranking-scroll">
+      <table class="table align-middle mb-0 ranking-table live-ranking-table">
+        <thead>
+          <tr class="ranking-head-row">
+            <th>#</th>
+            <th>Nombre</th>
+            {% for match in live_matches %}
+              <th class="live-match-head">
+                <span>{{ match.short_name }}</span>
+                <strong>{{ match.score }}</strong>
+              </th>
+            {% endfor %}
+            <th class="text-end">PT</th>
+          </tr>
+        </thead>
+        <tbody class="ranking-body">
+          {% for row in ranking %}
+            <tr>
+              <td class="rank-number">{{ row.position }}</td>
+              <td>
+                <a class="ranking-player-link" href="{% url 'participant_predictions' row.id %}">
+                  <strong>{{ row.short_name }}</strong>
+                </a>
+              </td>
+              {% for cell in row.live_cells %}
+                <td class="live-cell cell-{{ cell.tone }}">
+                  <strong>{{ cell.predicted_score }}</strong>
+                </td>
+              {% endfor %}
+              <td class="text-end fw-bold total-now">{{ row.total_points }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="{{ live_matches|length|add:3 }}">No hay participantes registradas.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  (() => {
+    const liveRoot = document.currentScript.previousElementSibling;
+    if (!liveRoot || liveRoot.dataset.liveReady) return;
+    liveRoot.dataset.liveReady = "true";
+
+    const rankingHeadRow = liveRoot.querySelector(".ranking-head-row");
+    const rankingBody = liveRoot.querySelector(".ranking-body");
+    const lastUpdated = liveRoot.querySelector(".last-updated");
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;",
+      }[char]));
+    }
+
+    function renderHeader(matches) {
+      const liveColumns = matches.map((match) => `
+        <th class="live-match-head">
+          <span>${escapeHtml(match.short_name)}</span>
+          <strong>${escapeHtml(match.score)}</strong>
+        </th>
+      `).join("");
+
+      rankingHeadRow.innerHTML = `
+        <th>#</th>
+        <th>Nombre</th>
+        ${liveColumns}
+        <th class="text-end">PT</th>
+      `;
+    }
+
+    function renderRanking(rows, liveMatchCount) {
+      if (!rows.length) {
+        rankingBody.innerHTML = `<tr><td colspan="${liveMatchCount + 3}">No hay participantes registradas.</td></tr>`;
+        return;
+      }
+
+      rankingBody.innerHTML = rows.map((row) => {
+        const participantUrl = liveRoot.dataset.participantUrl.replace("/0/", `/${row.id}/`);
+        const liveCells = row.live_cells.map((cell) => `
+          <td class="live-cell cell-${escapeHtml(cell.tone)}">
+            <strong>${escapeHtml(cell.predicted_score)}</strong>
+          </td>
+        `).join("");
+
+        return `
+          <tr>
+            <td class="rank-number">${row.position}</td>
+            <td>
+              <a class="ranking-player-link" href="${escapeHtml(participantUrl)}">
+                <strong>${escapeHtml(row.short_name)}</strong>
+              </a>
+            </td>
+            ${liveCells}
+            <td class="text-end fw-bold total-now">${row.total_points}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function refreshLiveRanking() {
+      const response = await fetch(liveRoot.dataset.liveUrl, { headers: { "X-Requested-With": "XMLHttpRequest" } });
+      if (!response.ok) return;
+      const data = await response.json();
+      renderHeader(data.live_matches);
+      renderRanking(data.ranking, data.live_matches.length);
+      if (lastUpdated) lastUpdated.textContent = data.updated_at;
+    }
+
+    setInterval(refreshLiveRanking, 7000);
+  })();
+</script>

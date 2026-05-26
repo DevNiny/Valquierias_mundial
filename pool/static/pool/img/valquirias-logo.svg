@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">Logo Valquirias FC</title>
+  <desc id="desc">Escudo negro, amarillo y blanco con una V deportiva para Valquirias FC.</desc>
+  <path fill="#0b0b0d" d="M128 12 224 45v72c0 62-38 104-96 127C70 221 32 179 32 117V45l96-33Z"/>
+  <path fill="#ffd21f" d="M128 28 207 55v62c0 49-29 84-79 106-50-22-79-57-79-106V55l79-27Z"/>
+  <path fill="#0b0b0d" d="M128 43 192 65v52c0 39-22 68-64 88-42-20-64-49-64-88V65l64-22Z"/>
+  <path fill="#ffffff" d="M75 79h35l18 70 18-70h35l-35 96h-36L75 79Z"/>
+  <path fill="#ffd21f" d="M88 86h14l26 73 26-73h14l-31 82h-18L88 86Z"/>
+  <path fill="#ffffff" d="M91 190h74v14H91z"/>
+  <path fill="#ffd21f" d="M98 58h60v12H98z"/>
+</svg>
