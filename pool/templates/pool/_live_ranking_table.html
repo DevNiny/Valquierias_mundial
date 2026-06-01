@@ -87,6 +87,10 @@
     const rankingHeadRow = liveRoot.querySelector(".ranking-head-row");
     const rankingBody = liveRoot.querySelector(".ranking-body");
     const lastUpdated = liveRoot.querySelector(".last-updated");
+    const refreshIntervalMs = 10000;
+    let refreshTimer = null;
+    let refreshInFlight = false;
+    let hasLiveMatches = true;
 
     function escapeHtml(value) {
       return String(value ?? "").replace(/[&<>"']/g, (char) => ({
@@ -143,15 +147,46 @@
       }).join("");
     }
 
-    async function refreshLiveRanking() {
-      const response = await fetch(liveRoot.dataset.liveUrl, { headers: { "X-Requested-With": "XMLHttpRequest" } });
-      if (!response.ok) return;
-      const data = await response.json();
-      renderHeader(data.live_matches);
-      renderRanking(data.ranking, data.live_matches.length);
-      if (lastUpdated) lastUpdated.textContent = data.updated_at;
+    function stopLiveRefresh() {
+      if (!refreshTimer) return;
+      clearTimeout(refreshTimer);
+      refreshTimer = null;
     }
 
-    setInterval(refreshLiveRanking, 7000);
+    function scheduleLiveRefresh() {
+      stopLiveRefresh();
+      if (document.hidden || !hasLiveMatches) return;
+      refreshTimer = setTimeout(refreshLiveRanking, refreshIntervalMs);
+    }
+
+    async function refreshLiveRanking() {
+      if (document.hidden || !hasLiveMatches || refreshInFlight) {
+        scheduleLiveRefresh();
+        return;
+      }
+
+      refreshInFlight = true;
+      try {
+        const response = await fetch(liveRoot.dataset.liveUrl, { headers: { "X-Requested-With": "XMLHttpRequest" } });
+        if (!response.ok) return;
+        const data = await response.json();
+        renderHeader(data.live_matches);
+        renderRanking(data.ranking, data.live_matches.length);
+        hasLiveMatches = data.live_matches.length > 0;
+        if (lastUpdated) lastUpdated.textContent = data.updated_at;
+      } catch {
+        // Retry on the next scheduled refresh.
+      } finally {
+        refreshInFlight = false;
+        scheduleLiveRefresh();
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      stopLiveRefresh();
+      if (!document.hidden && hasLiveMatches) refreshLiveRanking();
+    });
+
+    scheduleLiveRefresh();
   })();
 </script>
