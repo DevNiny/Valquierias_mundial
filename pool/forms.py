@@ -15,10 +15,6 @@ class ParticipantRegistrationForm(UserCreationForm):
         max_length=20,
         widget=forms.TextInput(attrs={"placeholder": "+57 300 123 4567"}),
     )
-    participant_type = forms.ChoiceField(
-        label="Tipo de participante",
-        choices=Profile.PARTICIPANT_TYPE_CHOICES,
-    )
     payment_receipt = forms.FileField(
         label="Comprobante de pago",
         help_text="Paga $80.000 por Nequi al 3228444128 y sube el comprobante en JPG, PNG o PDF.",
@@ -31,7 +27,6 @@ class ParticipantRegistrationForm(UserCreationForm):
             "last_name",
             "email",
             "phone_number",
-            "participant_type",
             "payment_receipt",
             "password1",
             "password2",
@@ -85,7 +80,7 @@ class ParticipantRegistrationForm(UserCreationForm):
 
         user.profile.display_name = f"{user.first_name} {user.last_name}".strip()
         user.profile.phone_number = self.cleaned_data["phone_number"]
-        user.profile.participant_type = self.cleaned_data["participant_type"]
+        user.profile.participant_type = Profile.PARTICIPANT_GUEST
         user.profile.payment_receipt = self.cleaned_data["payment_receipt"]
         if commit:
             user.profile.save()

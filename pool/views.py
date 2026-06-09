@@ -38,16 +38,16 @@ PRIZES = (
     {
         "position": 4,
         "place": "Cuarto puesto",
-        "award": "4 entrenamientos gratis",
-        "description": "Entrenamientos con Valquirias FC.",
-        "note": "Si eres invitada o conocida de una jugadora, puedes transferirle este premio.",
+        "award": "$50.000",
+        "description": "Premio en efectivo.",
+        "note": "",
     },
     {
         "position": 5,
         "place": "Quinto puesto",
-        "award": "2 entrenamientos gratis",
-        "description": "Entrenamientos con Valquirias FC.",
-        "note": "Si eres invitada o conocida de una jugadora, puedes transferirle este premio.",
+        "award": "$50.000",
+        "description": "Premio en efectivo.",
+        "note": "",
     },
 )
 
@@ -69,7 +69,7 @@ def register(request):
         if form.is_valid():
             user = form.save()
             login(request, user, backend="pool.backends.EmailBackend")
-            messages.success(request, "Bienvenida a la Polla Valquirias 2026.")
+            messages.success(request, "Bienvenida a la Polla Mundialista 2026.")
             return redirect("dashboard")
     else:
         form = ParticipantRegistrationForm()

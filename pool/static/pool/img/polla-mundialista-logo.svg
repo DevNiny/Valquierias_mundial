@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">Logo Polla Mundialista</title>
+  <desc id="desc">Balon mundialista negro, amarillo y blanco con una copa al centro.</desc>
+  <circle cx="128" cy="128" r="116" fill="#0b0b0d"/>
+  <circle cx="128" cy="128" r="98" fill="#ffd21f"/>
+  <circle cx="128" cy="128" r="82" fill="#0b0b0d"/>
+  <path fill="#ffffff" d="M81 78h94v22c0 25-16 47-39 54v16h24v18H96v-18h24v-16c-23-7-39-29-39-54V78Z"/>
+  <path fill="#ffd21f" d="M101 96h54v7c0 17-9 31-27 36-18-5-27-19-27-36v-7Z"/>
+  <path fill="#ffffff" d="M67 94h16v13c0 15 8 28 21 35l-8 14c-18-10-29-28-29-49V94Zm106 0h16v13c0 21-11 39-29 49l-8-14c13-7 21-20 21-35V94Z"/>
+  <path fill="#0b0b0d" d="M128 105l8 14h16l-13 10 5 16-16-10-16 10 5-16-13-10h16l8-14Z"/>
+  <path fill="#ffd21f" d="M61 61c17-14 39-23 67-23s50 9 67 23l-12 13c-14-11-32-18-55-18s-41 7-55 18L61 61Zm12 121 12-13c12 9 27 14 43 14s31-5 43-14l12 13c-15 12-34 19-55 19s-40-7-55-19Z"/>
+</svg>

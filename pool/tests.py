@@ -333,8 +333,9 @@ class PrizePageTests(TestCase):
         self.assertContains(landing_response, reverse("prizes"))
         self.assertEqual(prizes_response.status_code, 200)
         self.assertContains(prizes_response, "$1.000.000")
-        self.assertContains(prizes_response, "4 entrenamientos gratis")
-        self.assertContains(prizes_response, "puedes transferirle este premio")
+        self.assertContains(prizes_response, "$50.000", count=2)
+        self.assertNotContains(prizes_response, "entrenamientos")
+        self.assertNotContains(prizes_response, "puedes transferirle este premio")
 
     def test_authenticated_prizes_show_provisional_ranking_positions(self):
         user = User.objects.create_user(
@@ -372,7 +373,6 @@ class AccountFlowTests(TestCase):
                 "last_name": "Valquiria",
                 "email": "laura@valquiriasfc.com",
                 "phone_number": "+57 300 123 4567",
-                "participant_type": "player",
                 "password1": "RegistroSeguro2026!",
                 "password2": "RegistroSeguro2026!",
                 "payment_receipt": SimpleUploadedFile(
@@ -387,6 +387,12 @@ class AccountFlowTests(TestCase):
         self.assertEqual(user.profile.phone_number, "+573001234567")
         self.assertTrue(user.profile.payment_receipt.name.startswith("payment_receipts/"))
         self.assertEqual(self.client.get(reverse("dashboard")).status_code, 200)
+
+    def test_registration_does_not_show_participant_type(self):
+        response = self.client.get(reverse("register"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "Tipo de participante")
 
     def test_login_uses_email_and_password(self):
         User.objects.create_user(
@@ -453,3 +459,24 @@ class PredictionAndAdminFlowTests(TestCase):
 
         self.assertEqual(prediction.points, 2)
         self.assertIsNotNone(prediction.calculated_at)
+
+    def test_match_admin_displays_full_team_names(self):
+        self.home.short_name = "LOC"
+        self.home.save(update_fields=["short_name"])
+        self.away.short_name = "VIS"
+        self.away.save(update_fields=["short_name"])
+        match_admin = MatchAdmin(Match, admin.site)
+
+        home_field = match_admin.formfield_for_foreignkey(
+            Match._meta.get_field("home_team"),
+            request=None,
+        )
+        away_field = match_admin.formfield_for_foreignkey(
+            Match._meta.get_field("away_team"),
+            request=None,
+        )
+
+        self.assertEqual(match_admin.home_team_name(self.match), "Local Flujo")
+        self.assertEqual(match_admin.away_team_name(self.match), "Visitante Flujo")
+        self.assertEqual(home_field.label_from_instance(self.home), "Local Flujo")
+        self.assertEqual(away_field.label_from_instance(self.away), "Visitante Flujo")

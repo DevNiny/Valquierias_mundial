@@ -9,13 +9,13 @@ class ProfileAdmin(admin.ModelAdmin):
     list_display = (
         "display_name",
         "user",
-        "participant_type",
         "phone_number",
         "receipt_link",
         "account_active",
         "created_at",
     )
-    list_filter = ("participant_type", "user__is_active")
+    list_filter = ("user__is_active",)
+    exclude = ("participant_type",)
     readonly_fields = ("receipt_link",)
     search_fields = ("display_name", "user__username", "user__email", "phone_number")
     actions = ("delete_accounts_for_invalid_payment",)
@@ -65,17 +65,32 @@ class TeamAdmin(admin.ModelAdmin):
 @admin.register(Match)
 class MatchAdmin(admin.ModelAdmin):
     list_display = (
-        "home_team",
-        "away_team",
+        "home_team_name",
+        "away_team_name",
         "starts_at",
         "status",
         "stage",
         "home_score",
         "away_score",
     )
+    list_select_related = ("home_team", "away_team")
     list_editable = ("status", "home_score", "away_score")
     list_filter = ("status", "stage", "starts_at")
     search_fields = ("home_team__name", "away_team__name", "venue")
+
+    @admin.display(ordering="home_team__name", description="Equipo local")
+    def home_team_name(self, obj):
+        return obj.home_team.name
+
+    @admin.display(ordering="away_team__name", description="Equipo visitante")
+    def away_team_name(self, obj):
+        return obj.away_team.name
+
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        field = super().formfield_for_foreignkey(db_field, request, **kwargs)
+        if db_field.name in {"home_team", "away_team"}:
+            field.label_from_instance = lambda team: team.name
+        return field
 
     def save_model(self, request, obj, form, change):
         super().save_model(request, obj, form, change)

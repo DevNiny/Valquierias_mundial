@@ -1,6 +1,6 @@
 {% extends "pool/base.html" %}
 
-{% block title %}Reglas | Polla Valquirias 2026{% endblock %}
+{% block title %}Reglas | Polla Mundialista 2026{% endblock %}
 
 {% block content %}
 <section class="page-band">
@@ -11,13 +11,13 @@
     </div>
     <div class="row g-3">
       <div class="col-md-4">
-        <div class="rule-card"><strong>{{ rule.participation_points }}</strong><span>Participar</span></div>
+        <div class="rule-card"><strong>{{ rule.participation_points }}</strong><span>Participar con un pronostico</span></div>
       </div>
       <div class="col-md-4">
-        <div class="rule-card"><strong>{{ rule.outcome_points }}</strong><span>Ganador o Empate</span></div>
+        <div class="rule-card"><strong>{{ rule.outcome_points }}</strong><span>Acertar ganador o empate</span></div>
       </div>
       <div class="col-md-4">
-        <div class="rule-card"><strong>{{ rule.exact_score_points }}</strong><span>Marcador exacto</span></div>
+        <div class="rule-card"><strong>{{ rule.exact_score_points }}</strong><span>Acertar el marcador exacto</span></div>
       </div>
     </div>
     <div class="tool-card mt-4">
