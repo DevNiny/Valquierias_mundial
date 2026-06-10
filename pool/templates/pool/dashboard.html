@@ -11,7 +11,10 @@
           <p class="eyebrow mb-2">Panel Mundialista</p>
           <h1 class="h2 fw-bold mb-2">Hola, {{ user.profile.display_name }}</h1>
           <p class="mb-3 text-secondary">Revisa los proximos partidos, carga tus marcadores y mira como se mueve la tabla.</p>
-          <a class="btn btn-outline-dark btn-sm" href="{% url 'prizes' %}">Ver premios</a>
+          <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-valk btn-sm" href="{% url 'matches' %}">Pronosticar</a>
+            <a class="btn btn-outline-dark btn-sm" href="{% url 'prizes' %}">Ver premios</a>
+          </div>
         </div>
       </div>
       <div class="col-lg-7">
