@@ -45,7 +45,7 @@ PRIZES = (
     {
         "position": 5,
         "place": "Quinto puesto",
-        "award": "$50.000",
+        "award": "$25.000",
         "description": "Premio en efectivo.",
         "note": "",
     },

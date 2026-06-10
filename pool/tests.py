@@ -333,7 +333,8 @@ class PrizePageTests(TestCase):
         self.assertContains(landing_response, reverse("prizes"))
         self.assertEqual(prizes_response.status_code, 200)
         self.assertContains(prizes_response, "$1.000.000")
-        self.assertContains(prizes_response, "$50.000", count=2)
+        self.assertContains(prizes_response, "$50.000")
+        self.assertContains(prizes_response, "$25.000")
         self.assertNotContains(prizes_response, "entrenamientos")
         self.assertNotContains(prizes_response, "puedes transferirle este premio")
 
