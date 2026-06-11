@@ -46,27 +46,6 @@
     </div>
   </nav>
 
-  {% if user.is_authenticated %}
-    <div class="whatsapp-join-bar" role="region" aria-label="Invitacion al grupo de WhatsApp">
-      <div class="container">
-        <div class="whatsapp-join-alert">
-          <div>
-            <strong>Sumate al grupo de WhatsApp</strong>
-            <span>Comparte la emocion del Mundial, recibe avisos y conversa con los demas participantes.</span>
-          </div>
-          <a
-            class="btn btn-sm btn-whatsapp"
-            href="https://chat.whatsapp.com/JLfBeKEqqBbHSkPaZll4Jk?s=cl&p=i&ilr=2"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Unirme al WhatsApp
-          </a>
-        </div>
-      </div>
-    </div>
-  {% endif %}
-
   {% if messages %}
     <div class="container mt-3">
       {% for message in messages %}
