@@ -48,6 +48,50 @@ body {
   color: var(--valk-black);
 }
 
+.whatsapp-join-bar {
+  background: rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(23, 114, 69, 0.16);
+}
+
+.whatsapp-join-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 0;
+}
+
+.whatsapp-join-alert strong,
+.whatsapp-join-alert span {
+  display: block;
+}
+
+.whatsapp-join-alert strong {
+  color: var(--valk-black);
+  font-weight: 900;
+}
+
+.whatsapp-join-alert span {
+  color: rgba(23, 23, 23, 0.72);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.btn-whatsapp {
+  flex: 0 0 auto;
+  background: #177245;
+  border-color: #177245;
+  color: #fff;
+  font-weight: 900;
+}
+
+.btn-whatsapp:hover,
+.btn-whatsapp:focus {
+  background: #11613a;
+  border-color: #11613a;
+  color: #fff;
+}
+
 .hero {
   min-height: calc(100vh - 56px);
   color: #fff;
@@ -1230,6 +1274,16 @@ body {
   }
 
   .hero-actions .btn {
+    width: 100%;
+  }
+
+  .whatsapp-join-alert {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 0.8rem 0;
+  }
+
+  .btn-whatsapp {
     width: 100%;
   }
 
