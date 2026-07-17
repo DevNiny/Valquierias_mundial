@@ -32,10 +32,23 @@
           </div>
           {% if show_provisional_positions %}
             <div class="prize-current">
-              <span>Posici&oacute;n actual</span>
-              {% if prize.leader %}
-                <a href="{% url 'participant_predictions' prize.leader.id %}">{{ prize.leader.name }}</a>
-                <strong>{{ prize.leader.total_points }} PT</strong>
+              <span class="prize-current-label">Posici&oacute;n actual</span>
+              {% if prize.leaders %}
+                <div class="prize-current-list">
+                  {% for leader in prize.leaders %}
+                    <a class="prize-current-player" href="{% url 'participant_predictions' leader.id %}">
+                      <span>{{ leader.name }}</span>
+                      <strong>{{ leader.total_points }} PT</strong>
+                    </a>
+                  {% endfor %}
+                </div>
+                <small class="prize-split">
+                  {% if prize.tie_count > 1 %}
+                    {{ prize.tie_count }} participantes en empate &middot; Premio por persona: {{ prize.split_award }}
+                  {% else %}
+                    Premio actual: {{ prize.split_award }}
+                  {% endif %}
+                </small>
               {% else %}
                 <small>Sin participante</small>
               {% endif %}

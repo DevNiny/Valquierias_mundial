@@ -355,6 +355,57 @@ class PrizePageTests(TestCase):
         self.assertContains(response, "Lina Lider")
         self.assertContains(response, "Los premios se asignan con el ranking final")
 
+    def test_authenticated_prizes_split_award_between_tied_participants(self):
+        cache.clear()
+        home = Team.objects.create(name="Premios Local")
+        away = Team.objects.create(name="Premios Visitante")
+        match = Match.objects.create(
+            home_team=home,
+            away_team=away,
+            starts_at=timezone.now() - timedelta(days=1),
+            status=Match.STATUS_FINISHED,
+            home_score=1,
+            away_score=0,
+        )
+        participant_data = [
+            ("Ana Alta", "ana@valquiriasfc.com", (1, 0)),
+            ("Ava Alta", "ava@valquiriasfc.com", (1, 0)),
+            ("Bea Media", "bea@valquiriasfc.com", (2, 0)),
+            ("Cami Baja", "cami@valquiriasfc.com", (0, 0)),
+            ("Clara Baja", "clara@valquiriasfc.com", (0, 0)),
+        ]
+        participants = []
+        for display_name, email, score in participant_data:
+            participant = User.objects.create_user(
+                username=email,
+                email=email,
+                password="valquiria123",
+            )
+            participant.profile.display_name = display_name
+            participant.profile.save()
+            Prediction.objects.create(
+                participant=participant,
+                match=match,
+                predicted_home_score=score[0],
+                predicted_away_score=score[1],
+            )
+            participants.append(participant)
+        self.client.force_login(participants[0])
+
+        response = self.client.get(reverse("prizes"))
+
+        prizes = response.context["prizes"]
+        self.assertEqual([leader["name"] for leader in prizes[0]["leaders"]], ["Ana Alta", "Ava Alta"])
+        self.assertEqual(prizes[0]["tie_count"], 2)
+        self.assertEqual(prizes[0]["split_award"], "$500.000")
+        self.assertEqual([leader["name"] for leader in prizes[1]["leaders"]], ["Bea Media"])
+        self.assertEqual(prizes[1]["split_award"], "$200.000")
+        self.assertEqual([leader["name"] for leader in prizes[2]["leaders"]], ["Cami Baja", "Clara Baja"])
+        self.assertEqual(prizes[2]["tie_count"], 2)
+        self.assertEqual(prizes[2]["split_award"], "$50.000")
+        self.assertContains(response, "Premio por persona: $500.000")
+        self.assertContains(response, "Premio por persona: $50.000")
+
 
 class AccountFlowTests(TestCase):
     def setUp(self):

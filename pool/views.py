@@ -1,3 +1,5 @@
+from decimal import Decimal, ROUND_HALF_UP
+
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -17,6 +19,7 @@ PRIZES = (
     {
         "position": 1,
         "place": "Primer puesto",
+        "amount": 1000000,
         "award": "$1.000.000",
         "description": "Premio en efectivo.",
         "note": "",
@@ -24,6 +27,7 @@ PRIZES = (
     {
         "position": 2,
         "place": "Segundo puesto",
+        "amount": 200000,
         "award": "$200.000",
         "description": "Premio en efectivo.",
         "note": "",
@@ -31,6 +35,7 @@ PRIZES = (
     {
         "position": 3,
         "place": "Tercer puesto",
+        "amount": 100000,
         "award": "$100.000",
         "description": "Premio en efectivo.",
         "note": "",
@@ -38,6 +43,7 @@ PRIZES = (
     {
         "position": 4,
         "place": "Cuarto puesto",
+        "amount": 50000,
         "award": "$50.000",
         "description": "Premio en efectivo.",
         "note": "",
@@ -45,6 +51,7 @@ PRIZES = (
     {
         "position": 5,
         "place": "Quinto puesto",
+        "amount": 25000,
         "award": "$25.000",
         "description": "Premio en efectivo.",
         "note": "",
@@ -197,17 +204,51 @@ def get_ranking():
     return build_ranking_rows()
 
 
+def format_prize_currency(amount):
+    amount = Decimal(amount).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    if amount == amount.to_integral_value():
+        return f"${int(amount):,}".replace(",", ".")
+
+    whole, cents = f"{amount:,.2f}".split(".")
+    return f"${whole.replace(',', '.')},{cents}"
+
+
+def build_prize_groups(ranking_rows):
+    groups = []
+    for row in ranking_rows:
+        if groups and groups[-1]["total_points"] == row["total_points"]:
+            groups[-1]["leaders"].append(row)
+            continue
+
+        if len(groups) == len(PRIZES):
+            break
+
+        groups.append(
+            {
+                "position": len(groups) + 1,
+                "total_points": row["total_points"],
+                "leaders": [row],
+            }
+        )
+    return {group["position"]: group for group in groups}
+
+
 def prizes(request):
-    leaders_by_position = {}
+    groups_by_position = {}
     if request.user.is_authenticated:
-        leaders_by_position = {
-            row["position"]: row for row in build_ranking_rows()[: len(PRIZES)]
-        }
+        groups_by_position = build_prize_groups(build_ranking_rows())
 
     prize_rows = []
     for prize in PRIZES:
         prize_row = dict(prize)
-        prize_row["leader"] = leaders_by_position.get(prize["position"])
+        prize_group = groups_by_position.get(prize["position"], {})
+        leaders = prize_group.get("leaders", [])
+        tie_count = len(leaders)
+        prize_row["leaders"] = leaders
+        prize_row["tie_count"] = tie_count
+        prize_row["split_award"] = format_prize_currency(
+            Decimal(prize["amount"]) / tie_count if tie_count else prize["amount"]
+        )
         prize_rows.append(prize_row)
 
     return render(
