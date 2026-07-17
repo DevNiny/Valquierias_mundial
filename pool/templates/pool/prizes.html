@@ -44,7 +44,9 @@
                 </div>
                 <small class="prize-split">
                   {% if prize.tie_count > 1 %}
-                    {{ prize.tie_count }} participantes en empate &middot; Premio por persona: {{ prize.split_award }}
+                    {{ prize.tie_count }} participantes en empate
+                    <br>
+                    Premio por persona: {{ prize.split_award }}
                   {% else %}
                     Premio actual: {{ prize.split_award }}
                   {% endif %}
